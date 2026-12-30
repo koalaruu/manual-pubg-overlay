@@ -169,3 +169,18 @@ test('undo restores kills and the wipe order, and stops at the match start', () 
   e.startMatch();
   assert.throws(() => e.undo(), RuleError);
 });
+
+test('imports rounds all together or not at all', () => {
+  const e = engineWith(2);
+  e.startMatch();
+  e.endMatch();
+  const teams = [{ teamNo: 1, placement: 2, kills: 5 }, { teamNo: 2, placement: 1, kills: 0 }];
+  assert.throws(() => e.importRounds([{ matchId: 'ROUND 1', teams }]), RuleError);
+  e.resetMatch();
+  const bad = teams.map((t) => ({ ...t, placement: 1 }));
+  assert.throws(() => e.importRounds([{ matchId: 'ROUND 1', teams }, { matchId: 'ROUND 2', teams: bad }]), RuleError);
+  assert.equal(total(e, 1).totalPoints, 10);
+  e.importRounds([{ matchId: 'ROUND 1', teams }, { matchId: 'ROUND 2', teams }]);
+  assert.equal(e.getState().rounds.length, 2);
+  assert.equal(total(e, 1).totalPoints, 22);
+});

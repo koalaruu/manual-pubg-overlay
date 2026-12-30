@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { MAX_TEAMS, type MatchState, type RosterTeam } from '../../../shared/types.ts';
 import { api } from '../lib/api.ts';
+import { exportTeams, readExcel } from '../lib/excel.ts';
+import { parseTeams } from '../lib/excel-parse.ts';
 import { BulkAddTeamsDialog } from './BulkAddTeamsDialog.tsx';
-import { attempt } from './toast.tsx';
-import { Button, inputClass, Panel } from './ui.tsx';
+import { attempt, toast } from './toast.tsx';
+import { Button, ExcelButton, inputClass, Panel } from './ui.tsx';
 
-export function RosterPanel({ match, hasRounds }: { match: MatchState; hasRounds: boolean }) {
+export function RosterPanel({ title, match, hasRounds }: { title: string; match: MatchState; hasRounds: boolean }) {
   const saved: RosterTeam[] = match.teams
     .map(({ teamNo, name, logoUrl }) => ({ teamNo, name, logoUrl }))
     .sort((a, b) => a.teamNo - b.teamNo);
@@ -28,6 +30,13 @@ export function RosterPanel({ match, hasRounds }: { match: MatchState; hasRounds
   const uploadLogo = (teamNo: number, file: File) =>
     void attempt(async () => edit(teamNo, { logoUrl: await api.uploadLogo(teamNo, await toSmallPng(file)) }));
 
+  const importTeams = (file: File) =>
+    void attempt(async () => {
+      const next = parseTeams(await readExcel(file), teams);
+      setDraft(next);
+      toast.success(`${next.length} tim terbaca`, 'Periksa daftarnya, lalu klik Simpan.');
+    });
+
   const save = async () => {
     if (await attempt(() => api.setRoster(teams), 'Daftar tim tersimpan')) setDraft(null);
   };
@@ -38,6 +47,8 @@ export function RosterPanel({ match, hasRounds }: { match: MatchState; hasRounds
       actions={
         <>
           <Button disabled={locked} onClick={() => setBulkOpen(true)}>⚡ Tempel daftar</Button>
+          <ExcelButton label="Impor Excel" disabled={locked} title={locked ? 'Reset match dulu' : undefined} onFile={importTeams} />
+          <Button title="Bisa diisi ulang lalu diimpor lagi" onClick={() => void attempt(() => exportTeams(title, teams))}>Ekspor Excel</Button>
           <Button disabled={locked || teams.length >= MAX_TEAMS} onClick={add}>+ Tim</Button>
           {draft && <Button onClick={() => setDraft(null)}>Batalkan</Button>}
           <Button variant="go" disabled={!draft} onClick={() => void save()}>Simpan</Button>

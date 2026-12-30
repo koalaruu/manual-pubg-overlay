@@ -19,7 +19,7 @@ Panel admin: <http://127.0.0.1:4500/admin>. Jangan tutup jendela terminalnya sel
 1. **Tim**: isi atau tempel daftar tim, lalu simpan.
 2. **Overlay**: salin URL ke Browser Source OBS (1920 × 1080).
 3. **Panel Admin**: semua dalam satu layar, dengan preview. Mulai match, isi kill dan pemain hidup, pilih adegan yang tampil, lalu akhiri. Ronde tersimpan otomatis.
-4. **Riwayat**: lihat, koreksi, atau unduh hasil tiap ronde (CSV untuk Excel). Event lama tersimpan saat event baru dimulai.
+4. **Riwayat**: lihat atau koreksi hasil tiap ronde. Event lama tersimpan saat event baru dimulai.
 5. **Pengaturan**: nama event dan aturan poin.
 
 Tab **Match** berisi kontrol skor yang sama dengan tampilan lebih besar.
@@ -34,6 +34,15 @@ Tab **Match** berisi kontrol skor yang sama dengan tampilan lebih besar.
 | Recap | `/overlay/recap`, `?mode=r1` atau `?mode=totals` |
 
 Poin dihitung otomatis. Bawaannya 1 per kill, ditambah 10/6/5/4/3/2/1/1 untuk peringkat 1 sampai 8, dan bisa diubah di tab Pengaturan.
+
+## Excel
+
+File yang dipakai berformat `.xlsx`.
+
+- **Tim**: ekspor dan impor daftar tim. Kolomnya `Slot` dan `Nama Tim`.
+- **Riwayat**: ekspor klasemen dan semua ronde, atau impor hasil match. Satu sheet berarti satu ronde, dengan kolom `Slot`, `Tim`, `Tempat`, dan `Kill`. Sheet dengan nama ronde yang sudah ada akan menimpa ronde itu.
+
+Poin tidak dibaca dari file, selalu dihitung dari aturan poin.
 
 ## Data dan gambar
 

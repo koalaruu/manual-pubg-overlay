@@ -39,6 +39,9 @@ const roundParams = z.object({ round: z.coerce.number().int().min(1) });
 const roundBody = z
   .array(z.object({ teamNo, placement: teamNo, kills: z.number().int().min(0).max(999) }))
   .max(MAX_TEAMS);
+const importBody = z
+  .array(z.object({ matchId: z.string().trim().min(1).max(45), teams: roundBody }))
+  .min(1);
 const overlaysBody = z.partialRecord(z.enum(OVERLAY_IDS), z.boolean());
 const liveQuery = z.object({ overlay: z.enum(OVERLAY_IDS).optional() });
 const logoBody = z.object({ dataUrl: z.string().regex(/^data:image\/png;base64,[A-Za-z0-9+/=]+$/) });
@@ -166,6 +169,11 @@ export async function buildApp(options: { dataDir: string; webDir: string }) {
   });
   app.put('/api/rounds/:round', async (request) => {
     engine.editRound(roundParams.parse(request.params).round - 1, roundBody.parse(request.body));
+    return engine.getState();
+  });
+
+  app.post('/api/rounds/import', async (request) => {
+    engine.importRounds(importBody.parse(request.body));
     return engine.getState();
   });
 

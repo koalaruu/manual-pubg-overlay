@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { MAX_ROUNDS, type AppState, type ArchivedEvent, type Round, type Team } from '../../../shared/types.ts';
 import { api } from '../lib/api.ts';
-import { downloadEvent, downloadRound } from '../lib/csv.ts';
+import { exportEvent, exportRound, exportRoundTemplate, readExcel } from '../lib/excel.ts';
+import { parseRounds, type ImportedRound } from '../lib/excel-parse.ts';
 import { attempt } from './toast.tsx';
-import { Button, ConfirmDialog, inputClass, Panel } from './ui.tsx';
+import { Button, ConfirmDialog, ExcelButton, inputClass, Panel } from './ui.tsx';
 
 type Pending = { kind: 'new' } | { kind: 'round'; round: number } | { kind: 'event'; event: ArchivedEvent };
 
@@ -14,6 +15,17 @@ export function HistoryPanel({ state }: { state: AppState }) {
   const { event, rounds, standings, match } = state;
   const [past, setPast] = useState<ArchivedEvent[]>([]);
   const [pending, setPending] = useState<Pending | null>(null);
+  const [imported, setImported] = useState<ImportedRound[] | null>(null);
+  const live = match.phase === 'live';
+  const roster = [...match.teams].sort((a, b) => a.teamNo - b.teamNo);
+  const names = new Map(roster.map((t) => [t.teamNo, t.name]));
+  const readRounds = (file: File) =>
+    void attempt(async () => setImported(parseRounds(await readExcel(file), roster, rounds)));
+  const applyImport = async () => {
+    const next = imported!;
+    setImported(null);
+    await attempt(() => api.importRounds(next), `${next.length} ronde diimpor, poin dihitung ulang`);
+  };
   const load = () => attempt(async () => setPast(await api.history()));
   useEffect(() => void load(), []);
 
@@ -42,12 +54,27 @@ export function HistoryPanel({ state }: { state: AppState }) {
         </ConfirmDialog>
       )}
 
+      {imported && (
+        <ConfirmDialog title={`Impor ${imported.length} ronde?`} confirmLabel="Impor" onCancel={() => setImported(null)} onConfirm={() => void applyImport()}>
+          <ul className="grid gap-1">
+            {imported.map((r) => (
+              <li key={r.matchId}>
+                <strong className="text-foreground">{r.matchId}</strong>: {r.replaces ? 'menimpa ronde yang ada' : 'ronde baru'}, WWCD{' '}
+                {names.get(r.teams.find((t) => t.placement === 1)!.teamNo)}
+              </li>
+            ))}
+          </ul>
+        </ConfirmDialog>
+      )}
+
       <Panel
         title={`${event.title} (${rounds.length} / ${MAX_ROUNDS} ronde)`}
         actions={
           <>
-            <Button disabled={rounds.length === 0} onClick={() => downloadEvent(event.title, rounds, standings)}>Unduh klasemen (Excel)</Button>
-            <Button variant="danger" disabled={rounds.length === 0 || match.phase === 'live'} title={match.phase === 'live' ? 'Akhiri atau reset match dulu' : undefined} onClick={() => setPending({ kind: 'new' })}>Event baru</Button>
+            <Button onClick={() => void attempt(() => exportRoundTemplate(`ROUND ${rounds.length + 1}`, roster))}>Template hasil</Button>
+            <ExcelButton label="Impor Excel" disabled={live} title={live ? 'Akhiri atau reset match dulu' : undefined} onFile={readRounds} />
+            <Button disabled={rounds.length === 0} onClick={() => void attempt(() => exportEvent(event.title, rounds, standings))}>Ekspor Excel</Button>
+            <Button variant="danger" disabled={rounds.length === 0 || live} title={live ? 'Akhiri atau reset match dulu' : undefined} onClick={() => setPending({ kind: 'new' })}>Event baru</Button>
           </>
         }
       >
@@ -77,7 +104,7 @@ export function HistoryPanel({ state }: { state: AppState }) {
                 </summary>
                 <div className="grid gap-3 border-t border-border p-3">
                   <div className="flex flex-wrap gap-2">
-                    <Button onClick={() => downloadEvent(e.title, e.rounds, e.standings)}>Unduh klasemen (Excel)</Button>
+                    <Button onClick={() => void attempt(() => exportEvent(e.title, e.rounds, e.standings))}>Ekspor Excel</Button>
                     <Button variant="danger" onClick={() => setPending({ kind: 'event', event: e })}>Hapus</Button>
                   </div>
                   <StandingsTable teams={e.standings} />
@@ -152,7 +179,7 @@ function RoundItem(props: { title: string; round: Round; number: number; open?: 
             </>
           ) : (
             <>
-              <Button onClick={() => downloadRound(title, round)}>Unduh (Excel)</Button>
+              <Button onClick={() => void attempt(() => exportRound(title, round))}>Ekspor Excel</Button>
               {onDelete && !open && <Button onClick={startEdit}>Koreksi</Button>}
               {onDelete && <Button variant="danger" onClick={onDelete}>Hapus</Button>}
               {open && <span className="text-xs text-muted-foreground">Match ini masih terbuka, koreksi di tab Match.</span>}

@@ -35,6 +35,8 @@ export const api = {
   newEvent: () => change('POST', '/event/new'),
   editRound: (round: number, teams: { teamNo: number; placement: number; kills: number }[]) =>
     change('PUT', `/rounds/${round}`, teams),
+  importRounds: (rounds: { matchId: string; teams: { teamNo: number; placement: number; kills: number }[] }[]) =>
+    change('POST', '/rounds/import', rounds.map(({ matchId, teams }) => ({ matchId, teams }))),
   history: () => send<ArchivedEvent[]>('GET', '/history'),
   deleteHistory: (id: string) => send<ArchivedEvent[]>('DELETE', `/history/${id}`),
   deleteRound: (round: number) => change('DELETE', `/rounds/${round}`),

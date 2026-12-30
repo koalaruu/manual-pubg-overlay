@@ -55,7 +55,7 @@ export function AdminPage() {
           {tab === 'control' && <ControlPanel state={state} />}
           {tab === 'match' && <MatchPanel state={state} />}
           {tab === 'overlays' && <OverlaysPanel state={state} />}
-          {tab === 'roster' && <RosterPanel match={state.match} hasRounds={state.rounds.length > 0} />}
+          {tab === 'roster' && <RosterPanel title={state.event.title} match={state.match} hasRounds={state.rounds.length > 0} />}
           {tab === 'history' && <HistoryPanel state={state} />}
           {tab === 'event' && <EventPanel state={state} />}
         </main>

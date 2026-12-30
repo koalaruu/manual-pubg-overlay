@@ -39,6 +39,20 @@ const MAX_UNDO = 100;
 /** A request that makes sense but is not allowed in the current state. */
 export class RuleError extends Error {}
 
+type ResultInput = Omit<RawResult, 'name'>;
+
+/** Every team once, and places 1 to the number of teams without gaps. */
+function checkResults(results: ResultInput[], teams: { teamNo: number }[]): void {
+  const teamNos = new Set(results.map((r) => r.teamNo));
+  if (results.length !== teams.length || !teams.every((t) => teamNos.has(t.teamNo))) {
+    throw new RuleError('Daftar tim tidak sama dengan ronde ini.');
+  }
+  const places = new Set(results.map((r) => r.placement));
+  if (places.size !== results.length || Math.max(...places) !== results.length) {
+    throw new RuleError(`Tempat harus 1 sampai ${results.length}, tidak boleh ada yang sama.`);
+  }
+}
+
 export function defaultSnapshot(): Snapshot {
   return {
     event: {
@@ -185,24 +199,43 @@ export class Engine {
   }
 
   /** Corrects a round that is no longer the current match. */
-  editRound(index: number, results: { teamNo: number; placement: number; kills: number }[]): void {
+  editRound(index: number, results: ResultInput[]): void {
     const round = this.data.rounds[index];
     if (!round) throw new RuleError('Ronde tidak ditemukan.');
     if (round.matchId === this.data.matchId) {
       throw new RuleError('Ronde ini masih terbuka. Koreksi di tab Match.');
     }
+    checkResults(results, round.teams);
     const byTeam = new Map(results.map((r) => [r.teamNo, r]));
-    if (byTeam.size !== round.teams.length || !round.teams.every((t) => byTeam.has(t.teamNo))) {
-      throw new RuleError('Daftar tim tidak sama dengan ronde ini.');
-    }
-    const places = new Set(results.map((r) => r.placement));
-    if (places.size !== results.length || Math.max(...places) !== results.length) {
-      throw new RuleError(`Tempat harus 1 sampai ${results.length}, tidak boleh ada yang sama.`);
-    }
     round.teams = round.teams.map((team) => {
       const { placement, kills } = byTeam.get(team.teamNo)!;
       return { ...team, placement, kills };
     });
+    this.commit();
+  }
+
+  /** Adds rounds, or overwrites those with the same name. All of them or none. */
+  importRounds(imported: { matchId: string; teams: ResultInput[] }[]): void {
+    if (this.data.phase === 'live') throw new RuleError('Akhiri atau reset match dulu.');
+    const rounds = structuredClone(this.data.rounds);
+    for (const { matchId, teams } of imported) {
+      if (matchId === this.data.matchId) {
+        throw new RuleError(`${matchId} masih terbuka. Reset match dulu, hasilnya tetap tersimpan.`);
+      }
+      const index = rounds.findIndex((r) => r.matchId === matchId);
+      const known = rounds[index]?.teams ?? this.data.roster;
+      checkResults(teams, known);
+      const names = new Map(known.map((t) => [t.teamNo, t.name]));
+      const round = {
+        matchId,
+        endedAt: index === -1 ? Date.now() : rounds[index]!.endedAt,
+        teams: teams.map((t) => ({ ...t, name: names.get(t.teamNo)! })),
+      };
+      if (index === -1) rounds.push(round);
+      else rounds[index] = round;
+    }
+    if (rounds.length > MAX_ROUNDS) throw new RuleError(`Maksimal ${MAX_ROUNDS} ronde per event.`);
+    this.data.rounds = rounds;
     this.commit();
   }
 

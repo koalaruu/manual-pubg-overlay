@@ -15,7 +15,7 @@ function push(kind: Toast['kind'], title: string, detail?: string) {
   useToasts.setState(({ items }) => ({ items: [...items.slice(-3), { id, kind, title, detail }] }));
   setTimeout(
     () => useToasts.setState(({ items }) => ({ items: items.filter((t) => t.id !== id) })),
-    kind === 'error' ? 7000 : 3000,
+    kind === 'error' ? 12000 : 3000,
   );
 }
 
@@ -48,7 +48,7 @@ export function Toasts() {
           }`}
         >
           <p className="font-bold">{t.title}</p>
-          {t.detail && <p className="mt-0.5 break-words text-xs text-muted-foreground">{t.detail}</p>}
+          {t.detail && <p className="mt-0.5 break-words text-xs whitespace-pre-line text-muted-foreground">{t.detail}</p>}
         </div>
       ))}
     </div>

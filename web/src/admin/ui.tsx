@@ -21,6 +21,34 @@ export function Button({
   );
 }
 
+/** A button that asks for an Excel file. */
+export function ExcelButton({ label, disabled, title, onFile }: {
+  label: string;
+  disabled?: boolean;
+  title?: string;
+  onFile(file: File): void;
+}) {
+  const ref = useRef<HTMLInputElement>(null);
+  return (
+    <>
+      <Button disabled={disabled} title={title} onClick={() => ref.current?.click()}>{label}</Button>
+      <input
+        ref={ref}
+        type="file"
+        accept=".xlsx"
+        hidden
+        aria-label={label}
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          // Cleared so the same file can be picked again after fixing it.
+          e.target.value = '';
+          if (file) onFile(file);
+        }}
+      />
+    </>
+  );
+}
+
 export const inputClass =
   'rounded-lg border border-border bg-background px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary';
 
