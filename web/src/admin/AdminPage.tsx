@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useLive } from '../lib/live.ts';
 import { EventPanel } from './EventPanel.tsx';
+import { HistoryPanel } from './HistoryPanel.tsx';
 import { MatchPanel } from './MatchPanel.tsx';
 import { OverlaysPanel } from './OverlaysPanel.tsx';
 import { RosterPanel } from './RosterPanel.tsx';
@@ -10,7 +11,8 @@ const TABS = [
   ['match', 'Match'],
   ['overlays', 'Overlay'],
   ['roster', 'Tim'],
-  ['event', 'Event & Ronde'],
+  ['history', 'Riwayat'],
+  ['event', 'Pengaturan'],
 ] as const;
 
 export function AdminPage() {
@@ -51,6 +53,7 @@ export function AdminPage() {
           {tab === 'match' && <MatchPanel state={state} />}
           {tab === 'overlays' && <OverlaysPanel state={state} />}
           {tab === 'roster' && <RosterPanel match={state.match} hasRounds={state.rounds.length > 0} />}
+          {tab === 'history' && <HistoryPanel state={state} />}
           {tab === 'event' && <EventPanel state={state} />}
         </main>
       )}

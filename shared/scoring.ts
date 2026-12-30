@@ -1,9 +1,10 @@
-import type { Team } from './types.ts';
+import type { Scoring, Team } from './types.ts';
 
-const PLACEMENT_POINTS = [10, 6, 5, 4, 3, 2, 1, 1];
+export const DEFAULT_SCORING: Scoring = { perKill: 1, placement: [10, 6, 5, 4, 3, 2, 1, 1] };
 
-export function placementPoints(placement: number | null): number {
-  return placement === null ? 0 : (PLACEMENT_POINTS[placement - 1] ?? 0);
+export function points(scoring: Scoring, placement: number | null, kills: number) {
+  const placementPoints = placement === null ? 0 : (scoring.placement[placement - 1] ?? 0);
+  return { placementPoints, totalPoints: placementPoints + kills * scoring.perKill };
 }
 
 /** Sorts by points, then WWCDs, placement points and kills, and fills in `rank`. */

@@ -69,3 +69,36 @@ test('uploads a logo and serves it', async (t) => {
   assert.equal((await app.inject(put.json().logoUrl)).statusCode, 200);
   await app.close();
 });
+
+test('a new event moves the finished one to history', async (t) => {
+  const app = await openApp(t, tempDir());
+  const call = (method: 'POST' | 'GET' | 'DELETE', url: string) => app.inject({ method, url });
+  await call('POST', '/api/match/start');
+  assert.equal((await call('POST', '/api/event/new')).statusCode, 409);
+  await call('POST', '/api/match/end');
+  const next = (await call('POST', '/api/event/new')).json<AppState>();
+  assert.equal(next.rounds.length, 0);
+  const history = (await call('GET', '/api/history')).json();
+  assert.equal(history.length, 1);
+  assert.equal(history[0].standings[0].totalPoints, 10);
+  // Nothing was played, so nothing is added.
+  await call('POST', '/api/event/new');
+  assert.equal((await call('GET', '/api/history')).json().length, 1);
+  assert.deepEqual((await call('DELETE', `/api/history/${history[0].id}`)).json(), []);
+});
+
+test('reads a file from the first version', async (t) => {
+  const dataDir = tempDir();
+  writeFileSync(join(dataDir, 'state.json'), JSON.stringify({
+    event: { title: 'LAMA', organizer: '', tagline: '', leaderboardPoints: 'match' },
+    roster: [{ teamNo: 1, name: 'A', logoUrl: null }, { teamNo: 2, name: 'B', logoUrl: null }],
+    rounds: [{ matchId: 'ROUND 1', teams: [
+      { teamNo: 1, placement: 1, kills: 2, placementPoints: 10, totalPoints: 12 },
+      { teamNo: 2, placement: 2, kills: 0, placementPoints: 6, totalPoints: 6 },
+    ] }],
+  }));
+  const app = await openApp(t, dataDir);
+  const state = (await app.inject('/api/state')).json<AppState>();
+  assert.equal(state.rounds[0]!.teams[0]!.name, 'A');
+  assert.equal(state.standings[0]!.totalPoints, 12);
+});

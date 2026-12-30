@@ -30,17 +30,39 @@ export interface MatchState {
   teams: Team[];
 }
 
-export interface RoundResult {
+/** What is saved for a round. Points are worked out from it with the scoring rules. */
+export interface RawResult {
   teamNo: number;
+  /** The name at the time, so history stays right when a slot gets a new team. */
+  name: string;
   placement: number;
   kills: number;
+}
+
+export interface RoundResult extends RawResult {
   placementPoints: number;
   totalPoints: number;
 }
 
-export interface Round {
+export interface Round<Result = RoundResult> {
   matchId: string;
-  teams: RoundResult[];
+  endedAt: number | null;
+  teams: Result[];
+}
+
+export interface Scoring {
+  perKill: number;
+  /** Points for 1st, 2nd, 3rd, ... Places past the end get nothing. */
+  placement: number[];
+}
+
+/** A finished event, kept with the points it ended with. */
+export interface ArchivedEvent {
+  id: string;
+  title: string;
+  endedAt: number;
+  rounds: Round[];
+  standings: Team[];
 }
 
 export const OVERLAY_IDS = ['leaderboard', 'top4', 'postgame', 'recap', 'wwcd', 'elimination'] as const;
@@ -52,6 +74,7 @@ export interface EventSettings {
   tagline: string;
   /** Which points the leaderboard shows: this match only, or the event so far. */
   leaderboardPoints: 'match' | 'overall';
+  scoring: Scoring;
 }
 
 export interface AppState {

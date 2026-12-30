@@ -1,47 +1,32 @@
 import { useState } from 'react';
-import { MAX_ROUNDS, type AppState, type EventSettings } from '../../../shared/types.ts';
+import { DEFAULT_SCORING } from '../../../shared/scoring.ts';
+import type { AppState, EventSettings, Scoring } from '../../../shared/types.ts';
 import { api } from '../lib/api.ts';
 import { attempt } from './toast.tsx';
-import { Button, ConfirmDialog, inputClass, Panel } from './ui.tsx';
+import { Button, inputClass, Panel } from './ui.tsx';
 
 const FIELDS = [
   ['title', 'Nama event', 60],
   ['organizer', 'Penyelenggara', 60],
   ['tagline', 'Tagline', 40],
 ] as const;
+const MIN_PLACES = 16;
 
 export function EventPanel({ state }: { state: AppState }) {
-  const { rounds, match } = state;
   const [draft, setDraft] = useState<EventSettings | null>(null);
-  const [confirm, setConfirm] = useState<number | 'new' | null>(null);
   const event = draft ?? state.event;
-  const names = new Map(match.teams.map((t) => [t.teamNo, t.name]));
+  const { scoring } = event;
+  const setScoring = (next: Scoring) => setDraft({ ...event, scoring: next });
+  const places = Math.max(MIN_PLACES, state.match.teams.length, scoring.placement.length);
 
   const save = async () => {
-    if (await attempt(() => api.setEvent(event), 'Event tersimpan')) setDraft(null);
+    if (await attempt(() => api.setEvent(event), 'Pengaturan tersimpan')) setDraft(null);
   };
-  const run = () => {
-    if (confirm === 'new') void attempt(api.newEvent, 'Event baru siap');
-    else if (confirm !== null) void attempt(() => api.deleteRound(confirm), 'Ronde dihapus');
-    setConfirm(null);
-  };
+  const actions = <Button variant="go" disabled={!draft} onClick={() => void save()}>Simpan</Button>;
 
   return (
     <>
-      {confirm !== null && (
-        <ConfirmDialog
-          title={confirm === 'new' ? 'Mulai event baru?' : `Hapus ronde ${confirm}?`}
-          confirmLabel={confirm === 'new' ? 'Hapus semua ronde' : 'Hapus ronde'}
-          onCancel={() => setConfirm(null)}
-          onConfirm={run}
-        >
-          {confirm === 'new'
-            ? 'Match dan semua hasil ronde akan dihapus permanen. Daftar tim, logo, dan nama event tetap ada. Export recap dulu kalau masih dibutuhkan.'
-            : 'Hasil ronde ini dihapus permanen dan total poin dihitung ulang.'}
-        </ConfirmDialog>
-      )}
-
-      <Panel title="Tampilan event" actions={<Button variant="go" disabled={!draft} onClick={() => void save()}>Simpan</Button>}>
+      <Panel title="Tampilan event" actions={actions}>
         <div className="grid gap-3 sm:grid-cols-2">
           {FIELDS.map(([key, label, max]) => (
             <label key={key} className="grid gap-1 text-xs font-semibold">
@@ -63,23 +48,54 @@ export function EventPanel({ state }: { state: AppState }) {
         </div>
       </Panel>
 
-      <Panel title={`Ronde tersimpan (${rounds.length} / ${MAX_ROUNDS})`} actions={<Button variant="danger" onClick={() => setConfirm('new')}>Event baru</Button>}>
-        {rounds.length === 0 && <p className="text-sm text-muted-foreground">Belum ada. Ronde tersimpan otomatis saat match diakhiri.</p>}
-        <div className="grid gap-2">
-          {rounds.map((round, i) => {
-            const winner = round.teams.find((t) => t.placement === 1);
-            return (
-              <div key={round.matchId} className="flex items-center justify-between gap-3 rounded-lg border border-border bg-muted p-3 text-sm">
-                <span className="min-w-0 truncate">
-                  <strong>R{i + 1}</strong> · {round.matchId}
-                  {winner && <span className="text-muted-foreground"> · WWCD {names.get(winner.teamNo) ?? `slot ${winner.teamNo}`}</span>}
-                </span>
-                <Button variant="danger" onClick={() => setConfirm(i + 1)}>Hapus</Button>
-              </div>
-            );
-          })}
+      <Panel
+        title="Aturan poin"
+        actions={
+          <>
+            <Button onClick={() => setScoring(DEFAULT_SCORING)}>Pakai standar</Button>
+            {actions}
+          </>
+        }
+      >
+        <p className="mb-3 text-sm text-muted-foreground">
+          Poin dihitung otomatis: kill × poin per kill, ditambah poin peringkat. Kalau aturan diubah, semua ronde di event ini dihitung ulang.
+        </p>
+        <div className="w-20">
+          <PointInput label="Per kill" value={scoring.perKill} onChange={(perKill) => setScoring({ ...scoring, perKill })} />
+        </div>
+        <div className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-8">
+          {Array.from({ length: places }, (_, i) => (
+            <PointInput
+              key={i}
+              label={`#${i + 1}`}
+              value={scoring.placement[i] ?? 0}
+              onChange={(value) => {
+                const placement = Array.from({ length: places }, (_, n) => (n === i ? value : (scoring.placement[n] ?? 0)));
+                while (placement.at(-1) === 0) placement.pop();
+                setScoring({ ...scoring, placement });
+              }}
+            />
+          ))}
         </div>
       </Panel>
     </>
+  );
+}
+
+function PointInput({ label, value, onChange }: { label: string; value: number; onChange(value: number): void }) {
+  return (
+    <label className="grid min-w-0 gap-1 text-xs font-semibold">
+      {label}
+      <input
+        inputMode="numeric"
+        className={`${inputClass} w-full min-w-0 px-2 text-center font-mono`}
+        value={value}
+        onFocus={(e) => e.target.select()}
+        onChange={(e) => {
+          const next = Number(e.target.value);
+          if (Number.isInteger(next) && next >= 0 && next <= 100) onChange(next);
+        }}
+      />
+    </label>
   );
 }

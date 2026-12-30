@@ -1,12 +1,14 @@
-import { placementPoints, rankTeams } from '../shared/scoring.ts';
+import { DEFAULT_SCORING, points, rankTeams } from '../shared/scoring.ts';
 import {
   MAX_ROUNDS,
   SQUAD_SIZE,
   type AppState,
+  type ArchivedEvent,
   type EventSettings,
   type MatchPhase,
   type MatchState,
   type OverlayId,
+  type RawResult,
   type RosterTeam,
   type Round,
   type Team,
@@ -21,7 +23,7 @@ export interface Snapshot {
   scores: Record<number, { aliveCount: number; kills: number }>;
   /** Team numbers in the order they were wiped, first one out first. */
   wipeOrder: number[];
-  rounds: Round[];
+  rounds: Round<RawResult>[];
   overlays: Record<OverlayId, boolean>;
 }
 
@@ -42,6 +44,7 @@ export function defaultSnapshot(): Snapshot {
       organizer: '',
       tagline: '',
       leaderboardPoints: 'match',
+      scoring: DEFAULT_SCORING,
     },
     roster: Array.from({ length: 16 }, (_, i) => ({
       teamNo: i + 1,
@@ -78,7 +81,7 @@ export class Engine {
     return {
       event: this.data.event,
       match,
-      rounds: this.data.rounds,
+      rounds: this.scoredRounds(),
       standings: this.standings(match),
       overlays: this.data.overlays,
     };
@@ -164,6 +167,37 @@ export class Engine {
     this.commit();
   }
 
+  /** Corrects a round that is no longer the current match. */
+  editRound(index: number, results: { teamNo: number; placement: number; kills: number }[]): void {
+    const round = this.data.rounds[index];
+    if (!round) throw new RuleError('Ronde tidak ditemukan.');
+    if (round.matchId === this.data.matchId) {
+      throw new RuleError('Ronde ini masih terbuka. Koreksi di tab Match.');
+    }
+    const byTeam = new Map(results.map((r) => [r.teamNo, r]));
+    if (byTeam.size !== round.teams.length || !round.teams.every((t) => byTeam.has(t.teamNo))) {
+      throw new RuleError('Daftar tim tidak sama dengan ronde ini.');
+    }
+    const places = new Set(results.map((r) => r.placement));
+    if (places.size !== results.length || Math.max(...places) !== results.length) {
+      throw new RuleError(`Tempat harus 1 sampai ${results.length}, tidak boleh ada yang sama.`);
+    }
+    round.teams = round.teams.map((team) => {
+      const { placement, kills } = byTeam.get(team.teamNo)!;
+      return { ...team, placement, kills };
+    });
+    this.commit();
+  }
+
+  /** The event so far, to be kept before starting a new one. Null if nothing was played. */
+  archive(): ArchivedEvent | null {
+    if (this.data.phase === 'live') throw new RuleError('Akhiri atau reset match dulu.');
+    if (this.data.rounds.length === 0) return null;
+    const { event, rounds, standings } = this.getState();
+    const endedAt = Date.now();
+    return { id: String(endedAt), title: event.title, endedAt, rounds, standings };
+  }
+
   /** Clears the match and all rounds. Teams, logos and event settings stay. */
   newEvent(): void {
     this.data.rounds = [];
@@ -185,7 +219,8 @@ export class Engine {
   private matchState(): MatchState {
     const { roster, phase, matchId, wipeOrder } = this.data;
     const placements = new Map(wipeOrder.map((teamNo, i) => [teamNo, roster.length - i]));
-    if (phase === 'ended') {
+    // A sole survivor has won already, no need to wait for the operator.
+    if (phase === 'ended' || (phase === 'live' && placements.size === roster.length - 1)) {
       // Normally one team is left. If more are, the fuller squad places higher.
       roster
         .filter((t) => !placements.has(t.teamNo))
@@ -196,25 +231,32 @@ export class Engine {
     const teams = roster.map((entry) => {
       const { aliveCount, kills } = this.score(entry.teamNo);
       const placement = placements.get(entry.teamNo) ?? null;
-      const points = placementPoints(placement);
       return {
         ...entry,
         aliveCount,
         isEliminated: aliveCount === 0,
         kills,
         placement,
-        placementPoints: points,
-        totalPoints: points + kills,
+        ...points(this.data.event.scoring, placement, kills),
         wwcd: placement === 1 ? 1 : 0,
       };
     });
     return { matchId, phase, teams: rankTeams(teams) };
   }
 
+  private scoredRounds(): Round[] {
+    return this.data.rounds.map((round) => ({
+      ...round,
+      teams: round.teams
+        .map((t) => ({ ...t, ...points(this.data.event.scoring, t.placement, t.kills) }))
+        .sort((a, b) => a.placement - b.placement),
+    }));
+  }
+
   private standings(match: MatchState): Team[] {
     // An ended match is already one of the rounds.
     const live = match.phase === 'live' ? match.teams : [];
-    const results = [...this.data.rounds.flatMap((r) => r.teams), ...live];
+    const results = [...this.scoredRounds().flatMap((r) => r.teams), ...live];
     return rankTeams(
       match.teams.map(({ rank: _rank, ...team }) => {
         const own = results.filter((r) => r.teamNo === team.teamNo);
@@ -239,17 +281,17 @@ export class Engine {
   /** Corrections made after the match ended update the same round. */
   private saveRound(): void {
     const match = this.matchState();
-    const round: Round = {
+    const index = this.data.rounds.findIndex((r) => r.matchId === match.matchId);
+    const round: Round<RawResult> = {
       matchId: match.matchId!,
-      teams: match.teams.map((t) => ({
-        teamNo: t.teamNo,
-        placement: t.placement!,
-        kills: t.kills,
-        placementPoints: t.placementPoints,
-        totalPoints: t.totalPoints,
+      endedAt: this.data.rounds[index]?.endedAt ?? Date.now(),
+      teams: match.teams.map(({ teamNo, name, placement, kills }) => ({
+        teamNo,
+        name,
+        placement: placement!,
+        kills,
       })),
     };
-    const index = this.data.rounds.findIndex((r) => r.matchId === round.matchId);
     if (index === -1) this.data.rounds.push(round);
     else this.data.rounds[index] = round;
   }

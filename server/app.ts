@@ -6,7 +6,7 @@ import Fastify from 'fastify';
 import { z } from 'zod';
 import { MAX_TEAMS, OVERLAY_IDS, SQUAD_SIZE } from '../shared/types.ts';
 import { Engine, RuleError } from './engine.ts';
-import { loadSnapshot, saveSnapshot } from './storage.ts';
+import { loadHistory, loadSnapshot, saveHistory, saveSnapshot } from './storage.ts';
 
 const teamNo = z.number().int().min(1).max(MAX_TEAMS);
 const startBody = z.object({ name: z.string().max(40).optional() }).nullish();
@@ -30,7 +30,15 @@ const eventBody = z.object({
   organizer: z.string().trim().max(60),
   tagline: z.string().trim().max(40),
   leaderboardPoints: z.enum(['match', 'overall']),
+  scoring: z.object({
+    perKill: z.number().int().min(0).max(100),
+    placement: z.array(z.number().int().min(0).max(1000)).max(MAX_TEAMS),
+  }),
 });
+const roundParams = z.object({ round: z.coerce.number().int().min(1) });
+const roundBody = z
+  .array(z.object({ teamNo, placement: teamNo, kills: z.number().int().min(0).max(999) }))
+  .max(MAX_TEAMS);
 const overlayParams = z.object({ id: z.enum(OVERLAY_IDS) });
 const overlayBody = z.object({ visible: z.boolean() });
 const logoBody = z.object({ dataUrl: z.string().regex(/^data:image\/png;base64,[A-Za-z0-9+/=]+$/) });
@@ -129,13 +137,27 @@ export async function buildApp(options: { dataDir: string; webDir: string }) {
     return engine.getState();
   });
   app.post('/api/event/new', async () => {
+    // Saved to history first: if that fails, the event is not cleared.
+    const finished = engine.archive();
+    if (finished) saveHistory(dataDir, [finished, ...loadHistory(dataDir)]);
     engine.newEvent();
     return engine.getState();
   });
   app.delete('/api/rounds/:round', async (request) => {
-    const { round } = z.object({ round: z.coerce.number().int().min(1) }).parse(request.params);
-    engine.deleteRound(round - 1);
+    engine.deleteRound(roundParams.parse(request.params).round - 1);
     return engine.getState();
+  });
+  app.put('/api/rounds/:round', async (request) => {
+    engine.editRound(roundParams.parse(request.params).round - 1, roundBody.parse(request.body));
+    return engine.getState();
+  });
+
+  app.get('/api/history', async () => loadHistory(dataDir));
+  app.delete('/api/history/:id', async (request) => {
+    const { id } = z.object({ id: z.string() }).parse(request.params);
+    const history = loadHistory(dataDir).filter((event) => event.id !== id);
+    saveHistory(dataDir, history);
+    return history;
   });
 
   app.put('/api/overlays/:id', async (request) => {

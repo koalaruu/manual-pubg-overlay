@@ -1,4 +1,4 @@
-import type { AppState, EventSettings, OverlayId, RosterTeam } from '../../../shared/types.ts';
+import type { AppState, ArchivedEvent, EventSettings, OverlayId, RosterTeam } from '../../../shared/types.ts';
 import { useLive } from './live.ts';
 
 async function send<T>(method: string, path: string, body?: unknown): Promise<T> {
@@ -33,6 +33,10 @@ export const api = {
     (await send<{ logoUrl: string }>('PUT', `/logos/${teamNo}`, { dataUrl })).logoUrl,
   setEvent: (event: EventSettings) => change('PUT', '/event', event),
   newEvent: () => change('POST', '/event/new'),
+  editRound: (round: number, teams: { teamNo: number; placement: number; kills: number }[]) =>
+    change('PUT', `/rounds/${round}`, teams),
+  history: () => send<ArchivedEvent[]>('GET', '/history'),
+  deleteHistory: (id: string) => send<ArchivedEvent[]>('DELETE', `/history/${id}`),
   deleteRound: (round: number) => change('DELETE', `/rounds/${round}`),
   setOverlay: (id: OverlayId, visible: boolean) => change('PUT', `/overlays/${id}`, { visible }),
   testElimination: () => send('POST', '/overlays/elimination/test'),

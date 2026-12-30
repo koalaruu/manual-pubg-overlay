@@ -377,7 +377,7 @@ export function WwcdOverlay({
                 </span>
               </div>
               <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">
-                10 RANK + {winner.kills} ELIMS
+                {winner.placementPoints} RANK + {winner.totalPoints - winner.placementPoints} ELIMS
               </span>
             </div>
           </motion.div>

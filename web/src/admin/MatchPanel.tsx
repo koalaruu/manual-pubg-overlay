@@ -126,13 +126,14 @@ function TeamRow({ team, disabled }: { team: Team; disabled: boolean }) {
 
   return (
     <div className={`flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-2.5 ${team.isEliminated ? 'bg-black/40' : 'bg-muted'}`}>
-      <div className="flex w-52 min-w-0 items-center gap-3">
+      <div className="flex w-60 min-w-0 items-center gap-3">
         <span className="w-6 shrink-0 text-center font-mono text-xs text-muted-foreground">{team.teamNo}</span>
         {team.logoUrl && <img src={team.logoUrl} alt="" className="size-7 shrink-0 object-contain" />}
         <div className="min-w-0">
           <p className={`truncate text-sm font-bold ${team.isEliminated ? 'text-muted-foreground' : ''}`}>{team.name}</p>
           <p className="text-[11px] text-muted-foreground">
-            {team.totalPoints} pts{team.placement && ` · tempat #${team.placement}`}
+            <strong className="text-foreground">{team.totalPoints} pts</strong> (kill {team.totalPoints - team.placementPoints} + tempat {team.placementPoints})
+            {team.placement && ` · #${team.placement}`}
           </p>
         </div>
       </div>

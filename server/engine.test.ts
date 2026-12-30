@@ -107,3 +107,47 @@ test('stops at the round limit', () => {
   e.startMatch();
   assert.equal(e.getState().match.phase, 'live');
 });
+
+test('the sole survivor gets the win points before the match is ended', () => {
+  const e = engineWith(3);
+  e.startMatch();
+  e.updateTeam({ teamNo: 1, aliveCount: 0 });
+  e.updateTeam({ teamNo: 2, aliveCount: 0 });
+  assert.equal(team(e, 3).totalPoints, 10);
+  e.updateTeam({ teamNo: 2, aliveCount: 1 });
+  assert.equal(team(e, 3).placement, null);
+});
+
+test('new scoring rules apply to rounds already played', () => {
+  const e = engineWith(2);
+  e.startMatch();
+  e.updateTeam({ teamNo: 2, aliveCount: 0, kills: 3 });
+  e.endMatch();
+  e.setEvent({ ...e.getState().event, scoring: { perKill: 2, placement: [15] } });
+  assert.equal(total(e, 1).totalPoints, 15);
+  assert.equal(total(e, 2).totalPoints, 6);
+  assert.equal(e.getState().rounds[0]!.teams[0]!.totalPoints, 15);
+});
+
+test('corrects a past round and refuses a double placement', () => {
+  const e = engineWith(2);
+  e.startMatch();
+  e.endMatch();
+  const fixed = [{ teamNo: 1, placement: 2, kills: 4 }, { teamNo: 2, placement: 1, kills: 0 }];
+  assert.throws(() => e.editRound(0, fixed), RuleError);
+  e.resetMatch();
+  assert.throws(() => e.editRound(0, fixed.map((r) => ({ ...r, placement: 1 }))), RuleError);
+  assert.throws(() => e.editRound(0, fixed.slice(1)), RuleError);
+  e.editRound(0, fixed);
+  assert.equal(total(e, 1).totalPoints, 10);
+  assert.equal(total(e, 2).wwcd, 1);
+});
+
+test('history keeps the team name from when the round was played', () => {
+  const e = engineWith(2);
+  e.startMatch();
+  e.endMatch();
+  e.resetMatch();
+  e.setRoster([{ teamNo: 1, name: 'BARU', logoUrl: null }, { teamNo: 2, name: 'LAIN', logoUrl: null }]);
+  assert.equal(e.getState().rounds[0]!.teams[0]!.name, 'TEAM 01');
+});
