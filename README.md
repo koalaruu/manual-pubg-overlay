@@ -18,9 +18,11 @@ Panel admin: <http://127.0.0.1:4500/admin>. Jangan tutup jendela terminalnya sel
 
 1. **Tim**: isi atau tempel daftar tim, lalu simpan.
 2. **Overlay**: salin URL ke Browser Source OBS (1920 × 1080).
-3. **Match**: mulai match, isi kill dan pemain hidup, lalu akhiri. Ronde tersimpan otomatis.
+3. **Panel Admin**: semua dalam satu layar, dengan preview. Mulai match, isi kill dan pemain hidup, pilih adegan yang tampil, lalu akhiri. Ronde tersimpan otomatis.
 4. **Riwayat**: lihat, koreksi, atau unduh hasil tiap ronde (CSV untuk Excel). Event lama tersimpan saat event baru dimulai.
 5. **Pengaturan**: nama event dan aturan poin.
+
+Tab **Match** berisi kontrol skor yang sama dengan tampilan lebih besar.
 
 | Overlay | URL |
 |:--|:--|

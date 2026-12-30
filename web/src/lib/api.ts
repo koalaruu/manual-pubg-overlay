@@ -38,6 +38,7 @@ export const api = {
   history: () => send<ArchivedEvent[]>('GET', '/history'),
   deleteHistory: (id: string) => send<ArchivedEvent[]>('DELETE', `/history/${id}`),
   deleteRound: (round: number) => change('DELETE', `/rounds/${round}`),
-  setOverlay: (id: OverlayId, visible: boolean) => change('PUT', `/overlays/${id}`, { visible }),
+  undo: () => change('POST', '/match/undo'),
+  setOverlays: (overlays: Partial<Record<OverlayId, boolean>>) => change('PUT', '/overlays', overlays),
   testElimination: () => send('POST', '/overlays/elimination/test'),
 };

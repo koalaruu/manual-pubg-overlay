@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useLive } from '../lib/live.ts';
+import { ControlPanel } from './ControlPanel.tsx';
 import { EventPanel } from './EventPanel.tsx';
 import { HistoryPanel } from './HistoryPanel.tsx';
 import { MatchPanel } from './MatchPanel.tsx';
@@ -8,6 +9,7 @@ import { RosterPanel } from './RosterPanel.tsx';
 import { Toasts } from './toast.tsx';
 
 const TABS = [
+  ['control', 'Panel Admin'],
   ['match', 'Match'],
   ['overlays', 'Overlay'],
   ['roster', 'Tim'],
@@ -17,10 +19,10 @@ const TABS = [
 
 export function AdminPage() {
   const { state, connected } = useLive();
-  const [tab, setTab] = useState<(typeof TABS)[number][0]>('match');
+  const [tab, setTab] = useState<(typeof TABS)[number][0]>('control');
 
   return (
-    <div className="mx-auto max-w-5xl p-4 sm:p-6">
+    <div className={`mx-auto p-4 ${tab === 'control' ? 'max-w-[1900px]' : 'max-w-5xl sm:p-6'}`}>
       <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-lg font-black">🍗 Manual PUBG Overlay</h1>
@@ -50,6 +52,7 @@ export function AdminPage() {
 
       {state && (
         <main className="grid gap-4">
+          {tab === 'control' && <ControlPanel state={state} />}
           {tab === 'match' && <MatchPanel state={state} />}
           {tab === 'overlays' && <OverlaysPanel state={state} />}
           {tab === 'roster' && <RosterPanel match={state.match} hasRounds={state.rounds.length > 0} />}

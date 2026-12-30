@@ -15,6 +15,7 @@ interface EliminationStore {
   observe(state: AppState): void;
   show(item: Elimination): void;
   dismiss(): void;
+  clear(): void;
 }
 
 let nextId = 1;
@@ -43,4 +44,5 @@ export const useEliminationStore = create<EliminationStore>((set, get) => ({
   },
   show: (item) => set({ queue: [...get().queue, { ...item, id: nextId++ }] }),
   dismiss: () => set({ queue: get().queue.slice(1) }),
+  clear: () => set({ queue: [] }),
 }));

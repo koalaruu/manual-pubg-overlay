@@ -73,7 +73,7 @@ test('reset keeps a finished round, deleting it does not bring it back', () => {
   e.endMatch();
   e.deleteRound(1);
   assert.equal(e.getState().match.phase, 'idle');
-  e.setOverlay('top4', true);
+  e.setOverlays({ top4: true });
   assert.equal(e.getState().rounds.length, 1);
 });
 
@@ -150,4 +150,22 @@ test('history keeps the team name from when the round was played', () => {
   e.resetMatch();
   e.setRoster([{ teamNo: 1, name: 'BARU', logoUrl: null }, { teamNo: 2, name: 'LAIN', logoUrl: null }]);
   assert.equal(e.getState().rounds[0]!.teams[0]!.name, 'TEAM 01');
+});
+
+test('undo restores kills and the wipe order, and stops at the match start', () => {
+  const e = engineWith(3);
+  e.startMatch();
+  e.updateTeam({ teamNo: 1, kills: 2 });
+  e.updateTeam({ teamNo: 1, aliveCount: 0 });
+  e.updateTeam({ teamNo: 1, aliveCount: 0 });
+  assert.equal(e.getState().undoCount, 2);
+  e.undo();
+  assert.deepEqual([team(e, 1).kills, team(e, 1).placement], [2, null]);
+  e.undo();
+  assert.equal(team(e, 1).kills, 0);
+  assert.throws(() => e.undo(), RuleError);
+  e.updateTeam({ teamNo: 1, kills: 1 });
+  e.endMatch();
+  e.startMatch();
+  assert.throws(() => e.undo(), RuleError);
 });

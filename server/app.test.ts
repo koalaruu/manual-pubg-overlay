@@ -102,3 +102,11 @@ test('reads a file from the first version', async (t) => {
   assert.equal(state.rounds[0]!.teams[0]!.name, 'A');
   assert.equal(state.standings[0]!.totalPoints, 12);
 });
+
+test('a scene changes several overlays at once and leaves the rest', async (t) => {
+  const app = await openApp(t, tempDir());
+  const put = (payload: object) => app.inject({ method: 'PUT', url: '/api/overlays', payload });
+  const { overlays } = (await put({ leaderboard: false, wwcd: true })).json<AppState>();
+  assert.deepEqual([overlays.leaderboard, overlays.wwcd, overlays.elimination], [false, true, true]);
+  assert.equal((await put({ nope: true })).statusCode, 400);
+});

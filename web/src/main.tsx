@@ -10,7 +10,7 @@ const overlayId = window.location.pathname.match(/^\/overlay\/([\w-]+)/)?.[1];
 const isOverlay = overlayId !== undefined && OVERLAY_IDS.includes(overlayId as OverlayId);
 if (!isOverlay) document.body.classList.add('admin');
 
-connect();
+connect(isOverlay ? (overlayId as OverlayId) : undefined);
 createRoot(document.getElementById('root')!).render(
   <StrictMode>{isOverlay ? <OverlayPage id={overlayId as OverlayId} /> : <AdminPage />}</StrictMode>,
 );

@@ -34,6 +34,8 @@ export interface TeamUpdate {
   aliveCount?: number;
 }
 
+const MAX_UNDO = 100;
+
 /** A request that makes sense but is not allowed in the current state. */
 export class RuleError extends Error {}
 
@@ -69,6 +71,8 @@ export function defaultSnapshot(): Snapshot {
 
 export class Engine {
   private data: Snapshot;
+  /** Scores before each change of this match. Not saved to disk. */
+  private undoStack: Pick<Snapshot, 'scores' | 'wipeOrder'>[] = [];
   private readonly onChange: (snapshot: Snapshot) => void;
 
   constructor(snapshot: Snapshot, onChange: (snapshot: Snapshot) => void = () => {}) {
@@ -84,6 +88,7 @@ export class Engine {
       rounds: this.scoredRounds(),
       standings: this.standings(match),
       overlays: this.data.overlays,
+      undoCount: this.undoStack.length,
     };
   }
 
@@ -125,6 +130,11 @@ export class Engine {
     const score = this.score(teamNo);
     const kills = Math.max(0, (update.kills ?? score.kills) + (update.deltaKills ?? 0));
     const aliveCount = update.aliveCount ?? score.aliveCount;
+    if (kills === score.kills && aliveCount === score.aliveCount) return;
+
+    const { scores, wipeOrder } = this.data;
+    this.undoStack.push(structuredClone({ scores, wipeOrder }));
+    if (this.undoStack.length > MAX_UNDO) this.undoStack.shift();
     this.data.scores[teamNo] = { kills, aliveCount };
 
     const wiped = this.data.wipeOrder.includes(teamNo);
@@ -132,6 +142,13 @@ export class Engine {
     if (aliveCount > 0 && wiped) {
       this.data.wipeOrder = this.data.wipeOrder.filter((n) => n !== teamNo);
     }
+    this.commit();
+  }
+
+  undo(): void {
+    const previous = this.undoStack.pop();
+    if (!previous) throw new RuleError('Tidak ada yang bisa dibatalkan.');
+    Object.assign(this.data, previous);
     this.commit();
   }
 
@@ -153,8 +170,8 @@ export class Engine {
     this.commit();
   }
 
-  setOverlay(id: OverlayId, visible: boolean): void {
-    this.data.overlays[id] = visible;
+  setOverlays(overlays: Partial<Record<OverlayId, boolean>>): void {
+    Object.assign(this.data.overlays, overlays);
     this.commit();
   }
 
@@ -214,6 +231,7 @@ export class Engine {
     this.data.phase = 'idle';
     this.data.scores = {};
     this.data.wipeOrder = [];
+    this.undoStack = [];
   }
 
   private matchState(): MatchState {

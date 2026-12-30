@@ -48,7 +48,7 @@ export function OverlaysPanel({ state }: { state: AppState }) {
                 <p className="mt-1 text-xs text-muted-foreground">{about} {modes}</p>
               </div>
               <div className="flex flex-wrap gap-2">
-                <Button variant={visible ? 'danger' : 'go'} onClick={() => void attempt(() => api.setOverlay(id, !visible))}>
+                <Button variant={visible ? 'danger' : 'go'} onClick={() => void attempt(() => api.setOverlays({ [id]: !visible }))}>
                   {id === 'elimination' ? (visible ? 'Matikan' : 'Nyalakan') : visible ? 'Sembunyikan' : 'Tampilkan'}
                 </Button>
                 {id === 'elimination' ? (

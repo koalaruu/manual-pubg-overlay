@@ -84,4 +84,9 @@ export interface AppState {
   /** Event totals: finished rounds plus the match in progress. */
   standings: Team[];
   overlays: Record<OverlayId, boolean>;
+  /** How many score changes of this match can be undone. */
+  undoCount: number;
 }
+
+/** Open overlay pages, such as OBS browser sources, per overlay. */
+export type Viewers = Partial<Record<OverlayId, number>>;

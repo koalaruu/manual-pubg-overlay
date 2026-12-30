@@ -12,7 +12,7 @@ function Top4TeamCard({ team }: { team: Team }) {
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.25 } }}
       transition={{ layout: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } }}
-      className="flex flex-col w-[270px] rounded-lg overflow-hidden border border-[#d49b35]/60 shadow-[0_10px_30px_rgba(0,0,0,0.85)] backdrop-blur-md select-none"
+      className="flex flex-col w-[250px] rounded-lg overflow-hidden border border-[#d49b35]/60 shadow-[0_10px_30px_rgba(0,0,0,0.85)] backdrop-blur-md select-none"
     >
       {/* Top Header Row */}
       <div className="flex h-[38px] items-stretch">

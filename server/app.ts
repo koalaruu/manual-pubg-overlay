@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path';
 import fastifyStatic from '@fastify/static';
 import Fastify from 'fastify';
 import { z } from 'zod';
-import { MAX_TEAMS, OVERLAY_IDS, SQUAD_SIZE } from '../shared/types.ts';
+import { MAX_TEAMS, OVERLAY_IDS, SQUAD_SIZE, type OverlayId, type Viewers } from '../shared/types.ts';
 import { Engine, RuleError } from './engine.ts';
 import { loadHistory, loadSnapshot, saveHistory, saveSnapshot } from './storage.ts';
 
@@ -39,8 +39,8 @@ const roundParams = z.object({ round: z.coerce.number().int().min(1) });
 const roundBody = z
   .array(z.object({ teamNo, placement: teamNo, kills: z.number().int().min(0).max(999) }))
   .max(MAX_TEAMS);
-const overlayParams = z.object({ id: z.enum(OVERLAY_IDS) });
-const overlayBody = z.object({ visible: z.boolean() });
+const overlaysBody = z.partialRecord(z.enum(OVERLAY_IDS), z.boolean());
+const liveQuery = z.object({ overlay: z.enum(OVERLAY_IDS).optional() });
 const logoBody = z.object({ dataUrl: z.string().regex(/^data:image\/png;base64,[A-Za-z0-9+/=]+$/) });
 
 export async function buildApp(options: { dataDir: string; webDir: string }) {
@@ -51,10 +51,18 @@ export async function buildApp(options: { dataDir: string; webDir: string }) {
   mkdirSync(imagesDir, { recursive: true });
 
   const app = Fastify({ bodyLimit: 2 * 1024 * 1024, forceCloseConnections: true });
-  const clients = new Set<ServerResponse>();
+  /** Open pages, with the overlay they show. Undefined for the admin panel. */
+  const clients = new Map<ServerResponse, OverlayId | undefined>();
   const broadcast = (event: string, data: unknown) => {
     const message = `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
-    for (const client of clients) client.write(message);
+    for (const client of clients.keys()) client.write(message);
+  };
+  const broadcastViewers = () => {
+    const viewers: Viewers = {};
+    for (const overlay of clients.values()) {
+      if (overlay) viewers[overlay] = (viewers[overlay] ?? 0) + 1;
+    }
+    broadcast('viewers', viewers);
   };
 
   const engine = new Engine(loadSnapshot(dataDir), (snapshot) => {
@@ -84,6 +92,7 @@ export async function buildApp(options: { dataDir: string; webDir: string }) {
   app.get('/api/state', async () => engine.getState());
 
   app.get('/api/live', (request, reply) => {
+    const { overlay } = liveQuery.parse(request.query);
     reply.hijack();
     reply.raw.writeHead(200, {
       'content-type': 'text/event-stream',
@@ -91,15 +100,19 @@ export async function buildApp(options: { dataDir: string; webDir: string }) {
       connection: 'keep-alive',
     });
     reply.raw.write(`event: state\ndata: ${JSON.stringify(engine.getState())}\n\n`);
-    clients.add(reply.raw);
-    request.raw.on('close', () => clients.delete(reply.raw));
+    clients.set(reply.raw, overlay);
+    broadcastViewers();
+    request.raw.on('close', () => {
+      clients.delete(reply.raw);
+      broadcastViewers();
+    });
   });
   const heartbeat = setInterval(() => {
-    for (const client of clients) client.write(': ping\n\n');
+    for (const client of clients.keys()) client.write(': ping\n\n');
   }, 20_000).unref();
   app.addHook('preClose', async () => {
     clearInterval(heartbeat);
-    for (const client of clients) client.end();
+    for (const client of clients.keys()) client.end();
   });
 
   app.post('/api/match/start', async (request) => {
@@ -116,6 +129,10 @@ export async function buildApp(options: { dataDir: string; webDir: string }) {
   });
   app.post('/api/match/team', async (request) => {
     engine.updateTeam(teamBody.parse(request.body));
+    return engine.getState();
+  });
+  app.post('/api/match/undo', async () => {
+    engine.undo();
     return engine.getState();
   });
 
@@ -160,8 +177,8 @@ export async function buildApp(options: { dataDir: string; webDir: string }) {
     return history;
   });
 
-  app.put('/api/overlays/:id', async (request) => {
-    engine.setOverlay(overlayParams.parse(request.params).id, overlayBody.parse(request.body).visible);
+  app.put('/api/overlays', async (request) => {
+    engine.setOverlays(overlaysBody.parse(request.body));
     return engine.getState();
   });
   app.post('/api/overlays/elimination/test', async () => {
