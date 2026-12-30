@@ -2,6 +2,24 @@
 
 Overlay OBS dan panel skor manual untuk turnamen PUBG Mobile. Skor diisi operator, tidak terhubung ke game.
 
+![Panel admin: skor tim, preview siaran, dan semua overlay dalam satu layar](docs/preview/panel-admin.png)
+
+## Preview
+
+Tim dan skor di gambar ini hanya contoh.
+
+| Leaderboard | Pop-up eliminasi |
+|:-:|:-:|
+| <img src="docs/preview/leaderboard.png" alt="Overlay leaderboard" width="360"> | <img src="docs/preview/eliminasi.png" alt="Pop-up tim tereliminasi" width="360"> |
+
+| Postgame | Recap |
+|:-:|:-:|
+| <img src="docs/preview/postgame.png" alt="Overlay klasemen setelah match"> | <img src="docs/preview/recap.png" alt="Overlay rekap per ronde"> |
+
+**Riwayat match**
+
+![Riwayat match dengan poin tiap tim](docs/preview/riwayat.png)
+
 ## Menjalankan
 
 Butuh [Node.js](https://nodejs.org) 22.18 atau lebih baru. Klik dua kali `start.bat`, atau:
