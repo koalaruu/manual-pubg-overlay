@@ -12,20 +12,20 @@ function Top4TeamCard({ team }: { team: Team }) {
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.25 } }}
       transition={{ layout: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } }}
-      className="flex flex-col w-[240px] sm:w-[270px] rounded-lg overflow-hidden border border-[#d49b35]/60 shadow-[0_10px_30px_rgba(0,0,0,0.85)] backdrop-blur-md select-none"
+      className="flex flex-col w-[270px] rounded-lg overflow-hidden border border-[#d49b35]/60 shadow-[0_10px_30px_rgba(0,0,0,0.85)] backdrop-blur-md select-none"
     >
       {/* Top Header Row */}
-      <div className="flex h-[34px] sm:h-[38px] items-stretch">
+      <div className="flex h-[38px] items-stretch">
         {/* Left: Team Name (Gold) */}
         <div className="flex-1 bg-gradient-to-r from-[#f5c553] via-[#ebb343] to-[#e0a935] px-3 py-1 flex items-center justify-center min-w-0">
-          <span className="font-black tracking-wider text-[#18110a] text-xs sm:text-sm uppercase truncate drop-shadow-sm">
+          <span className="font-black tracking-wider text-[#18110a] text-sm uppercase truncate drop-shadow-sm">
             {team.name}
           </span>
         </div>
 
         {/* Right: ALIVE Status Badge (Dark Airdrop Teal) */}
         <div className="bg-[#16252c] px-2.5 py-1 flex items-center gap-2 border-l border-[#18110a]/30">
-          <span className="text-[10px] sm:text-[11px] font-black tracking-widest text-[#2bb0b8]">
+          <span className="text-[11px] font-black tracking-widest text-[#2bb0b8]">
             ALIVE
           </span>
 
@@ -49,21 +49,21 @@ function Top4TeamCard({ team }: { team: Team }) {
       </div>
 
       {/* Bottom Footer Row: ELIM & PTS (Obsidian Mahogany) */}
-      <div className="flex h-[28px] sm:h-[32px] items-center justify-between px-3.5 bg-[#18120e]/95 border-t border-[#d49b35]/40 text-xs sm:text-sm">
+      <div className="flex h-[32px] items-center justify-between px-3.5 bg-[#18120e]/95 border-t border-[#d49b35]/40 text-sm">
         <div className="flex items-center gap-1.5">
-          <span className="font-black text-[11px] sm:text-xs text-[#d49b35] tracking-wider uppercase">
+          <span className="font-black text-xs text-[#d49b35] tracking-wider uppercase">
             ELIM:
           </span>
-          <span className="font-black text-white text-xs sm:text-sm tabular-nums">
+          <span className="font-black text-white text-sm tabular-nums">
             {team.kills}
           </span>
         </div>
 
         <div className="flex items-center gap-1.5">
-          <span className="font-black text-[11px] sm:text-xs text-[#d49b35] tracking-wider uppercase">
+          <span className="font-black text-xs text-[#d49b35] tracking-wider uppercase">
             PTS:
           </span>
-          <span className="font-black text-[#ffd24c] text-xs sm:text-sm tabular-nums">
+          <span className="font-black text-[#ffd24c] text-sm tabular-nums">
             {team.totalPoints}
           </span>
         </div>

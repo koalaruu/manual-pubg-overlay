@@ -63,7 +63,7 @@ function buildRecap({ rounds, match, standings }: AppState): TeamRecapEntry[] {
 export function RecapOverlay({
   state,
   mode = 'all',
-  className = 'w-screen h-screen',
+  className = 'w-full h-full',
   animate = true,
 }: RecapOverlayProps) {
   const { event, rounds } = state;
@@ -117,7 +117,7 @@ export function RecapOverlay({
                   TOURNAMENT STANDINGS & RECAP
                 </span>
               </div>
-              <h1 className="text-xl sm:text-2xl font-black uppercase tracking-wider bg-gradient-to-r from-white via-[#f5c553] to-[#e0a935] bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
+              <h1 className="text-2xl font-black uppercase tracking-wider bg-gradient-to-r from-white via-[#f5c553] to-[#e0a935] bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
                 {mode === 'all'
                   ? `ROUND 1 - ${roundCount} RECAP`
                   : mode === 'totals'
@@ -128,7 +128,7 @@ export function RecapOverlay({
           </div>
 
           {/* Center Info Pill */}
-          <div className="hidden lg:flex items-center gap-2.5 px-3.5 py-1 rounded-full bg-[#18120e]/95 border border-[#d49b35]/40 shadow-inner">
+          <div className="flex items-center gap-2.5 px-3.5 py-1 rounded-full bg-[#18120e]/95 border border-[#d49b35]/40 shadow-inner">
             <span className="text-xs font-black text-[#ffd24c] uppercase tracking-wider">
               {rounds.length} ROUNDS DONE
             </span>
@@ -169,7 +169,7 @@ export function RecapOverlay({
           </div>
 
           {/* CENTER TROPHY FRAMING GAP: Leaves the trophy fully visible */}
-          <div className="w-[130px] xl:w-[160px] shrink-0 flex flex-col items-center justify-end pb-3 pointer-events-none">
+          <div className="w-[160px] shrink-0 flex flex-col items-center justify-end pb-3 pointer-events-none">
             {leader && (
               <div className="flex flex-col items-center text-center px-3 py-2 rounded-xl bg-black/80 backdrop-blur-md border border-[#f5c553]/70 shadow-[0_0_30px_rgba(245,197,83,0.4)] animate-pulse">
                 <span className="text-[9px] font-black uppercase tracking-widest text-[#ffd24c]">
@@ -229,7 +229,7 @@ export function RecapOverlay({
           </div>
 
           {/* Explanatory Legend */}
-          <div className="hidden md:flex items-center gap-4 text-[10px] font-semibold text-white/70">
+          <div className="flex items-center gap-4 text-[10px] font-semibold text-white/70">
             <span>
               <strong className="text-[#ffd24c]">#P:</strong> Placement
             </span>

@@ -6,7 +6,7 @@ import { STAGE_STYLE } from './stage.ts';
 export function WwcdOverlay({
   event,
   match,
-  className = 'w-screen h-screen',
+  className = 'w-full h-full',
 }: {
   event: EventSettings;
   match: MatchState;
@@ -104,7 +104,7 @@ export function WwcdOverlay({
           </div>
 
           {/* Center Match Info Pill */}
-          <div className="hidden md:flex items-center gap-3 px-5 py-1.5 rounded-full bg-[#18120e]/90 border border-[#d49b35]/50 shadow-inner">
+          <div className="flex items-center gap-3 px-5 py-1.5 rounded-full bg-[#18120e]/90 border border-[#d49b35]/50 shadow-inner">
             <span className="text-xs font-black text-[#ffd24c] uppercase tracking-wider">
               {match.matchId}
             </span>
@@ -139,28 +139,28 @@ export function WwcdOverlay({
             {/* Golden Pan Badge with glowing pulsing effect */}
             <div className="relative mb-1">
               <div className="absolute inset-0 rounded-full bg-[#ffd24c]/30 blur-2xl transform scale-150" />
-              <Drumstick className="relative w-28 h-28 md:w-36 md:h-36 text-[#ffd24c] animate-pulse-glow" />
+              <Drumstick className="relative w-36 h-36 text-[#ffd24c] animate-pulse-glow" />
             </div>
 
             {/* Dramatic 3D Typography */}
             <div className="text-center">
-              <div className="text-lg md:text-xl font-black uppercase tracking-[0.35em] text-[#f5c553] drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
+              <div className="text-xl font-black uppercase tracking-[0.35em] text-[#f5c553] drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
                 WINNER WINNER
               </div>
-              <h2 className="text-4xl md:text-6xl lg:text-7xl font-black tracking-wider uppercase bg-gradient-to-b from-[#ffffff] via-[#ffd24c] to-[#c78d20] bg-clip-text text-transparent drop-shadow-[0_4px_20px_rgba(255,210,76,0.6)]">
+              <h2 className="text-7xl font-black tracking-wider uppercase bg-gradient-to-b from-[#ffffff] via-[#ffd24c] to-[#c78d20] bg-clip-text text-transparent drop-shadow-[0_4px_20px_rgba(255,210,76,0.6)]">
                 CHICKEN DINNER
               </h2>
             </div>
           </motion.div>
 
           {/* SQUAD CHARACTERS LINEUP (Standing on stage floor) */}
-          <div className="relative w-full max-w-6xl h-[420px] md:h-[480px] lg:h-[530px] flex justify-center items-end pointer-events-none z-10">
+          <div className="relative w-full max-w-6xl h-[530px] flex justify-center items-end pointer-events-none z-10">
             {/* Character 1 (Left Wing: Hooded Operative) */}
             <motion.div
               initial={{ x: -100, opacity: 0 }}
               animate={{ x: 0, opacity: 0.95 }}
               transition={{ duration: 0.8, delay: 0.35 }}
-              className="absolute left-[8%] md:left-[14%] bottom-0 h-[78%] md:h-[84%] flex items-end drop-shadow-[0_15px_30px_rgba(0,0,0,0.9)]"
+              className="absolute left-[14%] bottom-0 h-[84%] flex items-end drop-shadow-[0_15px_30px_rgba(0,0,0,0.9)]"
             >
               <img
                 src="/images/characters/char1.png"
@@ -177,7 +177,7 @@ export function WwcdOverlay({
               initial={{ x: -60, opacity: 0 }}
               animate={{ x: 0, opacity: 0.95 }}
               transition={{ duration: 0.8, delay: 0.45 }}
-              className="absolute left-[24%] md:left-[28%] bottom-0 h-[84%] md:h-[90%] flex items-end drop-shadow-[0_15px_30px_rgba(0,0,0,0.9)]"
+              className="absolute left-[28%] bottom-0 h-[90%] flex items-end drop-shadow-[0_15px_30px_rgba(0,0,0,0.9)]"
             >
               <img
                 src="/images/characters/char4.png"
@@ -194,14 +194,15 @@ export function WwcdOverlay({
               initial={{ y: 80, opacity: 0, scale: 0.95 }}
               animate={{ y: 0, opacity: 1, scale: 1 }}
               transition={{ duration: 0.9, delay: 0.3, ease: 'easeOut' }}
-              className="relative z-10 bottom-0 h-[92%] md:h-[100%] flex items-end drop-shadow-[0_20px_45px_rgba(0,0,0,0.95)]"
+              className="relative z-10 bottom-0 h-[100%] flex items-end drop-shadow-[0_20px_45px_rgba(0,0,0,0.95)]"
             >
               {/* Radial Golden Stage Light behind central character */}
               <div className="absolute inset-0 -top-12 bg-radial from-[#ffd24c]/30 to-transparent blur-xl pointer-events-none" />
+              {/* This image has empty space under the feet. */}
               <img
                 src="/images/characters/char5.png"
                 alt="Squad Leader"
-                className="relative h-full object-contain filter brightness-105 contrast-110 drop-shadow-[0_0_20px_rgba(255,210,76,0.3)]"
+                className="relative h-full translate-y-[12%] object-contain filter brightness-105 contrast-110 drop-shadow-[0_0_20px_rgba(255,210,76,0.3)]"
                 onError={(e) => {
                   (e.target as HTMLElement).style.display = 'none';
                 }}
@@ -213,7 +214,7 @@ export function WwcdOverlay({
               initial={{ x: 60, opacity: 0 }}
               animate={{ x: 0, opacity: 0.95 }}
               transition={{ duration: 0.8, delay: 0.45 }}
-              className="absolute right-[24%] md:right-[28%] bottom-0 h-[84%] md:h-[90%] flex items-end drop-shadow-[0_15px_30px_rgba(0,0,0,0.9)]"
+              className="absolute right-[28%] bottom-0 h-[90%] flex items-end drop-shadow-[0_15px_30px_rgba(0,0,0,0.9)]"
             >
               <img
                 src="/images/characters/char3.png"
@@ -230,7 +231,7 @@ export function WwcdOverlay({
               initial={{ x: 100, opacity: 0 }}
               animate={{ x: 0, opacity: 0.95 }}
               transition={{ duration: 0.8, delay: 0.35 }}
-              className="absolute right-[8%] md:right-[14%] bottom-0 h-[78%] md:h-[84%] flex items-end drop-shadow-[0_15px_30px_rgba(0,0,0,0.9)]"
+              className="absolute right-[14%] bottom-0 h-[84%] flex items-end drop-shadow-[0_15px_30px_rgba(0,0,0,0.9)]"
             >
               <img
                 src="/images/characters/char2.png"
@@ -253,7 +254,7 @@ export function WwcdOverlay({
             transition={{ duration: 0.6, delay: 0.5 }}
             className="w-full overflow-hidden border-y border-[#ffd24c]/60 bg-gradient-to-r from-[#18120e] via-[#2c1d0d] to-[#18120e] shadow-[0_4px_25px_rgba(0,0,0,0.8)] py-1.5 backdrop-blur-sm"
           >
-            <div className="animate-wwcd-marquee text-[#ffd24c] font-black text-xs md:text-sm tracking-[0.25em] uppercase whitespace-nowrap">
+            <div className="animate-wwcd-marquee text-[#ffd24c] font-black text-sm tracking-[0.25em] uppercase whitespace-nowrap">
               <span className="mx-6">★ WINNER WINNER CHICKEN DINNER</span>
               <span className="mx-6 text-white/80">•</span>
               <span className="mx-6">★ WINNER WINNER CHICKEN DINNER</span>
@@ -278,7 +279,7 @@ export function WwcdOverlay({
             initial={{ y: 50, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ duration: 0.6, delay: 0.6, ease: 'easeOut' }}
-            className="grid grid-cols-1 md:grid-cols-4 gap-3.5"
+            className="grid grid-cols-4 gap-3.5"
           >
             {/* BOX 1: TEAM LOGO & NAME */}
             <div className="relative group bg-[#18120e]/90 border border-[#d49b35]/40 rounded-xl p-3.5 backdrop-blur-md shadow-[0_8px_30px_rgba(0,0,0,0.7)] flex items-center gap-3.5 overflow-hidden">
@@ -289,7 +290,7 @@ export function WwcdOverlay({
               <div className="absolute bottom-1 right-1 w-2.5 h-2.5 border-b-2 border-r-2 border-[#ffd24c]" />
 
               {/* Team Logo / Badge */}
-              <div className="shrink-0 size-14 md:size-16 rounded-lg bg-gradient-to-br from-[#2a1d12] to-[#120c08] border border-[#f5c553]/50 flex items-center justify-center p-2 shadow-inner">
+              <div className="shrink-0 size-16 rounded-lg bg-gradient-to-br from-[#2a1d12] to-[#120c08] border border-[#f5c553]/50 flex items-center justify-center p-2 shadow-inner">
                 {winner.logoUrl ? (
                   <img src={winner.logoUrl} alt={winner.name} className="w-full h-full object-contain" />
                 ) : (
@@ -302,7 +303,7 @@ export function WwcdOverlay({
                 <span className="inline-block text-[10px] font-black tracking-widest text-[#ffd24c] uppercase px-2 py-0.5 rounded bg-[#ffd24c]/10 border border-[#ffd24c]/30 mb-1">
                   CHAMPION TEAM #{winner.teamNo}
                 </span>
-                <h3 className="text-xl md:text-2xl font-black uppercase tracking-wider text-white truncate drop-shadow-md">
+                <h3 className="text-2xl font-black uppercase tracking-wider text-white truncate drop-shadow-md">
                   {winner.name}
                 </h3>
                 <span className="text-[11px] font-bold text-[#2bb0b8] uppercase tracking-wide">
@@ -322,7 +323,7 @@ export function WwcdOverlay({
                 MATCH PLACEMENT
               </span>
               <div className="flex items-baseline gap-2 my-1">
-                <span className="text-4xl md:text-5xl font-black text-[#ffd24c] tracking-tight drop-shadow-[0_2px_12px_rgba(255,210,76,0.5)]">
+                <span className="text-5xl font-black text-[#ffd24c] tracking-tight drop-shadow-[0_2px_12px_rgba(255,210,76,0.5)]">
                   #1
                 </span>
                 <span className="text-sm font-bold text-white/50 tracking-wider">
@@ -345,7 +346,7 @@ export function WwcdOverlay({
                 ELIMS
               </span>
               <div className="flex items-baseline gap-2 my-1">
-                <span className="text-4xl md:text-5xl font-black text-white tracking-tight drop-shadow-[0_2px_12px_rgba(255,255,255,0.4)]">
+                <span className="text-5xl font-black text-white tracking-tight drop-shadow-[0_2px_12px_rgba(255,255,255,0.4)]">
                   {winner.kills}
                 </span>
                 <span className="text-xs font-bold text-white/60 tracking-wider">
@@ -368,7 +369,7 @@ export function WwcdOverlay({
                 POINTS
               </span>
               <div className="flex items-baseline gap-2 my-1">
-                <span className="text-4xl md:text-5xl font-black bg-gradient-to-r from-[#ffd24c] to-[#f5a524] bg-clip-text text-transparent tracking-tight drop-shadow-[0_2px_12px_rgba(255,210,76,0.5)]">
+                <span className="text-5xl font-black bg-gradient-to-r from-[#ffd24c] to-[#f5a524] bg-clip-text text-transparent tracking-tight drop-shadow-[0_2px_12px_rgba(255,210,76,0.5)]">
                   {winner.totalPoints}
                 </span>
                 <span className="text-xs font-bold text-[#ffd24c]/70 tracking-wider">

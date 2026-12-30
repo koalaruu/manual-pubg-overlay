@@ -2,8 +2,12 @@ import { AnimatePresence, motion } from 'motion/react';
 import type { OverlayId } from '../../../shared/types.ts';
 import { useLive } from '../lib/live.ts';
 import { EliminationPopup } from './EliminationPopup.tsx';
+import { FixedStage } from './FixedStage.tsx';
 import { OverlayContent } from './OverlayContent.tsx';
 import type { RecapMode } from './RecapOverlay.tsx';
+
+/** These cover the whole picture, the others sit on top of the game. */
+const FULL_SCREEN: OverlayId[] = ['postgame', 'recap', 'wwcd'];
 
 /** An OBS browser source. `?mode=` picks the postgame or recap view. */
 export function OverlayPage({ id }: { id: OverlayId }) {
@@ -19,23 +23,27 @@ export function OverlayPage({ id }: { id: OverlayId }) {
         {state.overlays[id] && (
           <motion.div
             key={id}
-            className="absolute inset-0"
+            className={`absolute inset-0 ${FULL_SCREEN.includes(id) ? 'bg-black' : ''}`}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.4 }}
           >
-            <OverlayContent
-              id={id}
-              state={state}
-              postgameMode={mode === 'series' ? 'series' : 'match'}
-              recapMode={recapMode}
-            />
+            <FixedStage>
+              <OverlayContent
+                id={id}
+                state={state}
+                postgameMode={mode === 'series' ? 'series' : 'match'}
+                recapMode={recapMode}
+              />
+            </FixedStage>
           </motion.div>
         )}
       </AnimatePresence>
       {(id === 'leaderboard' || id === 'elimination') && (
-        <EliminationPopup label={state.event.organizer || state.event.title} />
+        <FixedStage>
+          <EliminationPopup label={state.event.organizer || state.event.title} />
+        </FixedStage>
       )}
     </div>
   );

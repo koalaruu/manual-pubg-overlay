@@ -19,7 +19,7 @@ export function PostgameOverlay({
   match,
   standings,
   mode = 'match',
-  className = 'w-screen h-screen',
+  className = 'w-full h-full',
   animate = true,
 }: PostgameOverlayProps) {
   // Both lists arrive sorted by rank.
@@ -75,14 +75,14 @@ export function PostgameOverlay({
                   {event.organizer}
                 </span>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-wider bg-gradient-to-r from-white via-[#f5c553] to-[#e0a935] bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
+              <h1 className="text-3xl font-black uppercase tracking-wider bg-gradient-to-r from-white via-[#f5c553] to-[#e0a935] bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
                 {mode === 'match' ? 'MATCH STANDINGS' : 'OVERALL STANDINGS'}
               </h1>
             </div>
           </div>
 
           {/* Center Match Info Pill */}
-          <div className="hidden md:flex items-center gap-3 px-4 py-1.5 rounded-full bg-[#18120e]/90 border border-[#d49b35]/40 shadow-inner">
+          <div className="flex items-center gap-3 px-4 py-1.5 rounded-full bg-[#18120e]/90 border border-[#d49b35]/40 shadow-inner">
             <span className="text-xs font-black text-[#ffd24c] uppercase tracking-wider">
               {mode === 'match' ? (match.matchId ?? 'STANDBY') : 'ALL ROUNDS'}
             </span>
@@ -97,7 +97,7 @@ export function PostgameOverlay({
           {/* Right Mode Toggle / Winner Spotlight */}
           <div className="flex items-center gap-2">
             {winner && (
-              <div className="hidden lg:flex items-center gap-2 px-3 py-1 rounded-lg bg-gradient-to-r from-[#ffd24c]/20 to-transparent border border-[#ffd24c]/40">
+              <div className="flex items-center gap-2 px-3 py-1 rounded-lg bg-gradient-to-r from-[#ffd24c]/20 to-transparent border border-[#ffd24c]/40">
                 <span className="text-xs font-black text-[#ffd24c]">{winnerLabel}:</span>
                 <span className="text-xs font-black uppercase text-white truncate max-w-[120px]">
                   {winner.name}
@@ -135,7 +135,7 @@ export function PostgameOverlay({
           </div>
 
           {/* CENTER TROPHY FRAMING GAP: Leaves the trophy fully visible */}
-          <div className="w-[140px] xl:w-[170px] shrink-0 flex flex-col items-center justify-end pb-4 pointer-events-none">
+          <div className="w-[170px] shrink-0 flex flex-col items-center justify-end pb-4 pointer-events-none">
             {winner && (
               <div className="flex flex-col items-center text-center px-3 py-2 rounded-xl bg-black/70 backdrop-blur-md border border-[#f5c553]/60 shadow-[0_0_30px_rgba(245,197,83,0.35)] animate-pulse">
                 <span className="text-[10px] font-black uppercase tracking-widest text-[#ffd24c]">

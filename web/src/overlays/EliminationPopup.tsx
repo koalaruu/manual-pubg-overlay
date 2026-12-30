@@ -30,7 +30,7 @@ export function EliminationPopup({ label }: { label: string }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -16, scale: 0.94, transition: { duration: 0.25 } }}
             transition={{ type: 'spring', damping: 24, stiffness: 300 }}
-            className="w-[330px] sm:w-[370px] rounded-xl overflow-hidden border-2 border-[#d49b35] shadow-[0_16px_50px_rgba(0,0,0,0.92),0_0_35px_rgba(212,155,53,0.4)] backdrop-blur-md bg-[#18120e]"
+            className="w-[370px] rounded-xl overflow-hidden border-2 border-[#d49b35] shadow-[0_16px_50px_rgba(0,0,0,0.92),0_0_35px_rgba(212,155,53,0.4)] backdrop-blur-md bg-[#18120e]"
           >
             {/* Top Ribbon Header */}
             <div className="bg-gradient-to-r from-[#8b1e1e] via-[#ab2323] to-[#731919] px-4 py-1.5 flex items-center justify-between border-b border-[#f5c553]/60 shadow-inner">
@@ -75,7 +75,7 @@ export function EliminationPopup({ label }: { label: string }) {
 
               {/* Center / Team Details */}
               <div className="flex-1 min-w-0">
-                <h3 className="font-black text-xl sm:text-2xl text-white tracking-wide uppercase truncate drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+                <h3 className="font-black text-2xl text-white tracking-wide uppercase truncate drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
                   {current.name}
                 </h3>
 

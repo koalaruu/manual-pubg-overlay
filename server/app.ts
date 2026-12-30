@@ -150,9 +150,10 @@ export async function buildApp(options: { dataDir: string; webDir: string }) {
   await app.register(fastifyStatic, { root: logosDir, prefix: '/logos/' });
   await app.register(fastifyStatic, { root: imagesDir, prefix: '/images/', decorateReply: false });
   if (existsSync(webDir)) {
-    await app.register(fastifyStatic, { root: resolve(webDir), prefix: '/', decorateReply: false, wildcard: false });
+    await app.register(fastifyStatic, { root: resolve(webDir, 'assets'), prefix: '/assets/', decorateReply: false });
     const page = (_request: unknown, reply: { sendFile(name: string, root: string): unknown }) =>
       reply.sendFile('index.html', resolve(webDir));
+    app.get('/', async (_request, reply) => reply.redirect('/admin'));
     app.get('/admin', page);
     app.get('/overlay/:id', page);
   }
