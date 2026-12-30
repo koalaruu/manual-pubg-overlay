@@ -1,0 +1,50 @@
+# Manual PUBG Overlay
+
+Overlay OBS dan panel skor manual untuk turnamen PUBG Mobile. Skor diisi operator, tidak terhubung ke game.
+
+## Menjalankan
+
+Butuh [Node.js](https://nodejs.org) 22.18 atau lebih baru. Klik dua kali `start.bat`, atau:
+
+```bash
+npm install
+npm run build
+npm start
+```
+
+Panel admin: <http://127.0.0.1:4500/admin>. Jangan tutup jendela terminalnya selama siaran.
+
+## Alur event
+
+1. **Tim**: isi atau tempel daftar tim, lalu simpan.
+2. **Overlay**: salin URL ke Browser Source OBS (1920 × 1080).
+3. **Match**: mulai match, isi kill dan pemain hidup, lalu akhiri. Ronde tersimpan otomatis.
+4. **Event & Ronde**: atur nama event, hapus ronde yang salah, atau mulai event baru.
+
+| Overlay | URL |
+|:--|:--|
+| Leaderboard | `/overlay/leaderboard` |
+| Top 4 | `/overlay/top4` |
+| Pop-up eliminasi | `/overlay/elimination` |
+| WWCD | `/overlay/wwcd` |
+| Postgame | `/overlay/postgame`, `?mode=series` untuk total |
+| Recap | `/overlay/recap`, `?mode=r1` atau `?mode=totals` |
+
+Poin: 1 per kill, ditambah 10/6/5/4/3/2/1/1 untuk peringkat 1 sampai 8. Aturannya ada di `shared/scoring.ts`.
+
+## Data dan gambar
+
+Semua data ada di folder `data/` dan tidak masuk Git. Kalau aplikasi mati di tengah match, skor kembali saat dijalankan lagi.
+
+- `data/images/postgame-bg.jpg`: background postgame, recap, dan WWCD
+- `data/images/characters/char1.png` sampai `char5.png`: karakter di layar WWCD
+
+Tanpa gambar itu, overlay tetap jalan dengan background polos.
+
+## Pengaturan
+
+`PORT` (bawaan 4500) dan `HOST` (bawaan 127.0.0.1). Panel admin tidak memakai login, jadi ubah `HOST` hanya di jaringan yang kamu percaya.
+
+## Pengembangan
+
+`npm run dev`, `npm test`, `npm run typecheck`
